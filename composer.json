@@ -1,0 +1,26 @@
+{
+    "name": "dpi/graph-redis-adapter",
+    "description": "The Valkey adapter for dpi/graph-core: valkey:// (valkeys:// for TLS) connections to plain Valkey or Redis, no modules, so ElastiCache too (phpredis)",
+    "type": "library",
+    "license": "BSD-3-Clause",
+    "require": {
+        "php": ">=8.5",
+        "ext-redis": "*",
+        "dpi/graph-core": "^0.1",
+        "symfony/stopwatch": "^7.4 || ^8.0",
+        "thecodingmachine/safe": "^3.4"
+    },
+    "autoload": {
+        "psr-4": {
+            "Dpi\\Graph\\Adapter\\Bridge\\Redis\\": ""
+        },
+        "exclude-from-classmap": [
+            "/Tests/"
+        ]
+    },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "0.1.x-dev"
+        }
+    }
+}
