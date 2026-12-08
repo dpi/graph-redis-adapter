@@ -55,7 +55,7 @@ final class RedisAdapter implements Adapter\GraphAdapterInterface, Adapter\Profi
      * because the namespace forms the end of the graph name in the hash tag,
      * {<graph name>__<namespace>}.
      */
-    private const NAMESPACE = '/^[A-Za-z0-9_.-]{1,64}$/';
+    private const NAMESPACE_PATTERN = '/^[A-Za-z0-9_.-]{1,64}$/';
     private const NAMESPACE_RULE = 'up to 64 letters, digits, "_", "." or "-"';
 
     /**
@@ -92,7 +92,7 @@ final class RedisAdapter implements Adapter\GraphAdapterInterface, Adapter\Profi
         if (1 !== preg_match(self::GRAPH_NAME, $graphName)) {
             throw new \InvalidArgumentException(sprintf('A Redis graph name is up to 64 letters, digits, "_", "." or "-", got "%s"', $graphName));
         }
-        $this->prefix = '{' . $graphName . (null === Adapter\Storage\GraphNamespace::check($namespace, self::NAMESPACE, self::NAMESPACE_RULE) ? '' : "__{$namespace}") . '}';
+        $this->prefix = '{' . $graphName . (null === Adapter\Storage\GraphNamespace::check($namespace, self::NAMESPACE_PATTERN, self::NAMESPACE_RULE) ? '' : "__{$namespace}") . '}';
     }
 
     /**
@@ -168,7 +168,7 @@ final class RedisAdapter implements Adapter\GraphAdapterInterface, Adapter\Profi
 
     public function acceptsNamespace(string $namespace): bool
     {
-        return 1 === preg_match(self::NAMESPACE, $namespace);
+        return 1 === preg_match(self::NAMESPACE_PATTERN, $namespace);
     }
 
     /**
@@ -194,7 +194,7 @@ final class RedisAdapter implements Adapter\GraphAdapterInterface, Adapter\Profi
             } while ($iterator > 0);
         }
 
-        return Adapter\Storage\GraphNamespace::extract($keys, '/^\{' . preg_quote($this->graphName, '/') . '__(.+)\}:keys$/', self::NAMESPACE);
+        return Adapter\Storage\GraphNamespace::extract($keys, '/^\{' . preg_quote($this->graphName, '/') . '__(.+)\}:keys$/', self::NAMESPACE_PATTERN);
     }
 
     /**
