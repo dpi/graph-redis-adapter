@@ -11,10 +11,10 @@ if redis.call('HEXISTS', out, to .. '|') == 0 then
     return 0
 end
 
--- Fields are <to>| and <to>|<prop>. Split at the last |, because property names never contain |.
+-- Fields are <to>| and <to>|<prop>. Split at the first |, because a node key (a number) never contains |.
 local doomed = {}
 for _, f in ipairs(redis.call('HKEYS', out)) do
-    if string.match(f, '^(.*)|[%w_]*$') == to then
+    if string.match(f, '^[^|]*') == to then
         doomed[#doomed + 1] = f
     end
 end

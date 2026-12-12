@@ -15,7 +15,7 @@ end
 
 -- Outgoing edges: remove this node from each target node's inbound set.
 for _, f in ipairs(redis.call('HKEYS', P .. ':o:' .. key)) do
-    local target, prop = string.match(f, '^(.*)|([%w_]*)$')
+    local target, prop = string.match(f, '^([^|]*)|(.*)$')
     if prop == '' then
         redis.call('SREM', P .. ':i:' .. target, key)
     end
@@ -26,7 +26,7 @@ for _, source in ipairs(redis.call('SMEMBERS', P .. ':i:' .. key)) do
     local out = P .. ':o:' .. source
     local doomed = {}
     for _, f in ipairs(redis.call('HKEYS', out)) do
-        if string.match(f, '^(.*)|[%w_]*$') == key then
+        if string.match(f, '^[^|]*') == key then
             doomed[#doomed + 1] = f
         end
     end

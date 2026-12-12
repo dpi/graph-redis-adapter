@@ -1095,7 +1095,9 @@ final class RedisAdapter implements Adapter\GraphAdapterInterface, Adapter\Profi
      * Decodes the edge hash of a node (P:o:<key>) into target node key =>
      * properties, or only the properties named in $only.
      *
-     * PHP turns each numeric key into an int key.
+     * PHP turns each numeric key into an int key. A field is split at the
+     * first `|`, because a node key (a number) never contains `|`, and a
+     * property name may.
      *
      * @param list<string>|null $only
      *
@@ -1106,7 +1108,7 @@ final class RedisAdapter implements Adapter\GraphAdapterInterface, Adapter\Profi
         $wanted = null === $only ? null : array_flip($only);
         $edges = [];
         foreach (is_array($hash) ? $hash : [] as $field => $json) {
-            $bar = strrpos((string) $field, '|');
+            $bar = strpos((string) $field, '|');
             if (false === $bar) {
                 continue;
             }

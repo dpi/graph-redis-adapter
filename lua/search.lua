@@ -173,7 +173,8 @@ if to then ids[to] = toId end
 local startOnly = false
 
 -- The usable edges out of a node, sorted by the target's id: {target key, weight, cost}. A field of <prefix>:o:<key>
--- is <target>| (the edge exists) or <target>|<prop> (one property, as JSON), split at the last |.
+-- is <target>| (the edge exists) or <target>|<prop> (one property, as JSON), split at the
+-- first |, because a node key (a number) never contains | and a property name may.
 local adjacency = {}
 local function out(key)
     local list = adjacency[key]
@@ -185,7 +186,7 @@ local function out(key)
     local flat = redis.call('HGETALL', P .. ':o:' .. key)
     local targets, props = {}, {}
     for i = 1, #flat, 2 do
-        local t, prop = string.match(flat[i], '^(.*)|([%w_]*)$')
+        local t, prop = string.match(flat[i], '^([^|]*)|(.*)$')
         if prop == '' then
             targets[#targets + 1] = t
         elseif edgeFields[prop] then
